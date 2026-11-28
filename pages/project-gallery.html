@@ -92,7 +92,7 @@
             document.querySelector("[data-gallery-description]").textContent = gallery.description;
             document.querySelector("[data-gallery-total]").textContent = gallery.totalText;
 
-            for (let index = 1; index <= gallery.total; index++) {
+            const createGalleryItem = (index) => {
                 const fileName = gallery.fileName(index);
                 const imagePath = `../assets/img/projects/${fileName}`;
                 const item = document.createElement("a");
@@ -111,7 +111,41 @@
                 label.textContent = `${gallery.label} ${String(index).padStart(2, "0")}`;
 
                 item.append(image, label);
-                galleryGrid.append(item);
+                return item;
+            };
+
+            if (selectedGallery === "ta") {
+                galleryGrid.remove();
+
+                const sections = [
+                    { title: "Halaman Sisi Masyarakat", start: 1, end: 12 },
+                    { title: "Halaman Sisi Admin", start: 13, end: 20 }
+                ];
+
+                const galleryPage = document.querySelector(".project-gallery-page");
+
+                sections.forEach((sectionData) => {
+                    const section = document.createElement("section");
+                    const heading = document.createElement("h2");
+                    const grid = document.createElement("div");
+
+                    section.className = "project-gallery-section";
+                    heading.className = "project-gallery-section-title";
+                    heading.textContent = sectionData.title;
+                    grid.className = "project-gallery-grid";
+                    grid.setAttribute("aria-label", sectionData.title);
+
+                    for (let index = sectionData.start; index <= sectionData.end; index++) {
+                        grid.append(createGalleryItem(index));
+                    }
+
+                    section.append(heading, grid);
+                    galleryPage.append(section);
+                });
+            } else {
+                for (let index = 1; index <= gallery.total; index++) {
+                    galleryGrid.append(createGalleryItem(index));
+                }
             }
         } else {
             document.querySelector("[data-gallery-subtitle]").textContent = "PROJECT DOCUMENTATION";
